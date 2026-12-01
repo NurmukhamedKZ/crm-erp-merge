@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { merge, normPhone } from './lib/merge.js';
 
-const lead = (phone, email, extra = {}) => ({ name: 'n', phone, email, amount: 1, updated_at: '2026-01-01T00:00:00Z', ...extra });
+const lead = (phone, email, extra = {}) => ({ name: 'n', phone, email, amount: 200, updated_at: '2026-01-01T00:00:00Z', ...extra });
 
 test('нормализация телефонов', () => {
   assert.equal(normPhone('8 (999) 123-45-67'), '+79991234567');
@@ -23,10 +23,12 @@ test('цепочка, служебный контакт, спам, пустые 
       lead(office, 'd@x.ru'),
       lead('+79990000009', 's@x.ru', { status: 'spam' }),
       lead('abc', ''),
+      // мелочёвка: 199 не выводим, ровно 200 (b, c, d выше) остаётся
+      lead('+79990000002', 'small@x.ru', { amount: 199 }),
     ],
     [{ full_name: 'n', contacts: { phones: ['89990000001'], emails: ['a@x.ru'] }, balance: 10, changed: '2026-01-01T00:00:00Z' }],
   );
-  assert.deepEqual(stats, { crm_fetched: 7, erp_fetched: 1, records_dropped: 2, duplicates_merged: 2, unique_clients: 4 });
-  assert.deepEqual(clients[0], { name: 'свежее', phones: ['+79990000001'], emails: ['a@x.ru'], amount: 12, sources: ['crm', 'erp'] });
+  assert.deepEqual(stats, { crm_fetched: 8, erp_fetched: 1, records_dropped: 2, duplicates_merged: 2, unique_clients: 4 });
+  assert.deepEqual(clients[0], { name: 'свежее', phones: ['+79990000001'], emails: ['a@x.ru'], amount: 410, sources: ['crm', 'erp'] });
   assert.ok(clients.every((c) => !c.phones.includes(office)));
 });
