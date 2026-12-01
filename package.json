@@ -1,0 +1,7 @@
+{
+  "name": "crm-erp-merge",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": { "test": "node --test test.js" }
+}
